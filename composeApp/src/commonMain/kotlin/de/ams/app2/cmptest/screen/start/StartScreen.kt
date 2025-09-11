@@ -18,15 +18,31 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import composemultiplatform.composeapp.generated.resources.Res
 import composemultiplatform.composeapp.generated.resources.compose_multiplatform
 import de.ams.app2.cmptest.Greeting
+import de.ams.app2.cmptest.tracking.TrackingStub
 import org.jetbrains.compose.resources.painterResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun StartScreen(viewModel: StartViewModel = koinViewModel()) {
     val uiState: StartUiState by viewModel.uiState.collectAsState()
+    val tracking: TrackingStub = koinInject()
+
+    LifecycleResumeEffect(tracking) {
+        println("LifecycleTest: StartScreen - LifecycleResumeEffect")
+        onPauseOrDispose { }
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        println("LifecycleTest: StartScreen - LifecycleEventEffect")
+    }
+
     StartScreenContent(
         text = uiState.text,
     )
